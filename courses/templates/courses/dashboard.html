@@ -1,0 +1,83 @@
+{% extends 'base_site.html' %}
+
+{% block content %}
+<div style="background: linear-gradient(135deg, #0f1923 0%, #121c3f 100%); min-height: 100vh; padding: 20px; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #fff;">
+    
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; padding: 20px; background: rgba(0,0,0,0.3); border-radius: 12px; border: 1px solid #333;">
+        <div>
+            <h1 style="margin: 0; font-size: 2.5rem; text-shadow: 0 0 10px #00C6FF; color: #fff;">Outlaw Academy</h1>
+            <p style="margin: 5px 0 0; color: #00C853; font-weight: bold; letter-spacing: 1px;">Professional Black & Green Cybersecurity Courses</p>
+        </div>
+        <div style="display: flex; gap: 15px;">
+             <a href="/visuals/target/" style="background: #FF0055; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-weight: bold; box-shadow: 0 0 15px #FF0055; border: 1px solid #fff;">?? Target</a>
+             <a href="/terminal/" style="background: #000; color: #00C853; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-weight: bold; border: 1px solid #00C853; box-shadow: 0 0 10px #00C853;">?? Terminal</a>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px;">
+        {% for course in courses %}
+        <div class="course-card" style="background: rgba(18, 28, 63, 0.9); border: 1px solid #00C6FF; border-radius: 10px; padding: 20px; box-shadow: 0 0 20px rgba(0, 198, 255, 0.1); position: relative; overflow: hidden; transition: transform 0.3s ease;">
+            
+            <div style="position: absolute; top: 10px; right: 10px; background: #00C6FF; color: #000; padding: 2px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: bold;">
+                {{ course.level }}
+            </div>
+
+            <h2 style="color: #00C853; margin-top: 0; text-shadow: 0 0 5px rgba(0, 200, 83, 0.5);">{{ course.title }}</h2>
+            <p style="color: #ccc; font-size: 0.9rem; line-height: 1.5;">{{ course.description|truncatewords:30 }}</p>
+            
+            <div style="margin: 15px 0; background: #000; height: 8px; border-radius: 4px; overflow: hidden;">
+                <div id="bar-{{ course.id }}" style="width: 0%; height: 100%; background: linear-gradient(90deg, #00C6FF, #0072ff); box-shadow: 0 0 10px #00C6FF; transition: width 1s ease-in-out;"></div>
+            </div>
+            <p style="font-size: 0.8rem; color: #888;">Progress: <span id="text-{{ course.id }}">0%</span></p>
+
+            <div style="margin-top: 20px; border-top: 1px solid #333; padding-top: 15px;">
+                <h3 style="color: #fff; margin: 0 0 10px;">${{ course.price }}</h3>
+                
+                <a href="{% url 'course_detail' course.slug %}" style="display: block; width: 100%; background: linear-gradient(135deg, #00d4ff, #0072ff); color: white; padding: 12px; text-decoration: none; border-radius: 5px; font-weight: bold; box-shadow: 0 0 15px rgba(0, 212, 255, 0.5); text-align: center; margin-bottom: 10px; border: 1px solid #00ff88; transition: all 0.3s ease;" onmouseover="this.style.boxShadow='0 0 30px rgba(0, 212, 255, 0.7), 0 0 10px #00ff88';" onmouseout="this.style.boxShadow='0 0 15px rgba(0, 212, 255, 0.5)';">
+                    📚 VIEW COURSE & LESSONS
+                </a>
+                
+                <div style="display: flex; gap: 10px; margin-top: 10px;">
+                    <a href="https://cash.app/$JesseJamesUnlimited" target="_blank" 
+                       style="background: #00C6FF; color: black; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-weight: bold; box-shadow: 0 0 10px #00C6FF; flex: 1; text-align: center;">
+                       PAY $6.99 (Main)
+                    </a>
+                    <a href="https://cash.app/$jessejamesunlimited2" target="_blank" 
+                       style="background: #6a0dad; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-weight: bold; box-shadow: 0 0 10px #6a0dad; flex: 1; text-align: center;">
+                       DONATE (Backup)
+                    </a>
+                </div>
+
+                <button onclick="levelUp({{ course.id }})" style="width: 100%; margin-top: 15px; background: linear-gradient(45deg, #00d4ff, #ff006e); color: white; border: none; padding: 12px; border-radius: 5px; cursor: pointer; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 0 15px rgba(0, 212, 255, 0.5);">
+                    Complete Module
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div id="flash-overlay" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, rgba(106, 13, 173, 0.8) 0%, rgba(0, 198, 255, 0.8) 100%); pointer-events: none; opacity: 0; transition: opacity 0.5s ease; z-index: 9999;"></div>
+
+</div>
+
+<script>
+function levelUp(id) {
+    const bar = document.getElementById('bar-' + id);
+    const text = document.getElementById('text-' + id);
+    const flash = document.getElementById('flash-overlay');
+
+    // 1. Fill Bar
+    bar.style.width = '100%';
+    text.innerText = '100%';
+
+    // 2. Flash Screen
+    flash.style.opacity = '1';
+    setTimeout(() => {
+        flash.style.opacity = '0';
+    }, 300);
+
+    // 3. Play Sound (Optional)
+    // new Audio('/static/levelup.mp3').play();
+}
+</script>
+{% endblock %}

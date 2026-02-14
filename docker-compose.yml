@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  # Main Django app with Daphne (ASGI)
+  web:
+    build: .
+    command: daphne -b 0.0.0.0 -p 8000 OutlawAcademy.asgi:application
+    ports:
+      - "8000:8000"
+    environment:
+      - DEBUG=False
+      - ALLOWED_HOSTS=localhost,127.0.0.1
+    volumes:
+      - .:/app
+    depends_on:
+      - db
+    networks:
+      - outlaw
+
+  # PostgreSQL database
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: outlaw_academy
+      POSTGRES_USER: outlaw
+      POSTGRES_PASSWORD: outlaw_password_change_me
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - outlaw
+
+  # Kali terminal service
+  terminal:
+    build:
+      context: .
+      dockerfile: Dockerfile.terminal
+    stdin_open: true
+    tty: true
+    networks:
+      - outlaw
+
+  # Redis for channel layer (optional, for scaling)
+  redis:
+    image: redis:7-alpine
+    networks:
+      - outlaw
+
+volumes:
+  postgres_data:
+
+networks:
+  outlaw:
+    driver: bridge

@@ -1,0 +1,74 @@
+[
+  {
+    "model": "courses.course",
+    "pk": 1,
+    "fields": {
+      "title": "Triple Boot — Windows, ChromeOS, Kali",
+      "slug": "triple-boot-kali-windows-chromeos",
+      "description": "Master partitioning, boot managers, and safe multi-OS setups. This course guides you through planning, backups, and responsible installation strategies for running Kali Linux, Windows, and ChromeOS (or Chromium) on the same machine. Emphasis on virtualization-first approaches and avoiding vendor lock-in.",
+      "level": "Intermediate",
+      "duration": "4 weeks",
+      "video_url": "",
+      "video_file": "",
+      "price": "7.99",
+      "cashtag_primary": "$JesseJamesUnlimited",
+      "cashtag_secondary": "$jessejamesunlimited2",
+      "published": true,
+      "created": "2026-02-14T00:00:00Z"
+    }
+  },
+  {
+    "model": "courses.course",
+    "pk": 2,
+    "fields": {
+      "title": "Kali NetHunter Android Pentesting",
+      "slug": "kali-nethunter-android-pentesting",
+      "description": "Deep dive into Android security testing using Kali NetHunter. Learn network reconnaissance, wireless attacks, mobile device exploitation (legal, authorized only), and defensive hardening. Covers Frida hooking, Burp integration, custom Metasploit payloads, and post-exploitation strategies.",
+      "level": "Advanced",
+      "duration": "6 weeks",
+      "video_url": "",
+      "video_file": "",
+      "price": "9.99",
+      "cashtag_primary": "$JesseJamesUnlimited",
+      "cashtag_secondary": "$jessejamesunlimited2",
+      "published": true,
+      "created": "2026-02-14T01:00:00Z"
+    }
+  },
+  {
+    "model": "courses.course",
+    "pk": 3,
+    "fields": {
+      "title": "Calculator Cryptography 101 — The TI-84 Project",
+      "slug": "calculator-cryptography-ti84",
+      "description": "Build a working cryptography system on a TI-84 Plus calculator. Implement AES encryption, hash functions, and key derivation in pure calculator BASIC / ASM. A hands-on project for understanding cryptographic primitives at the hardware level.",
+      "level": "Beginner",
+      "duration": "2 weeks",
+      "video_url": "",
+      "video_file": "",
+      "price": "4.99",
+      "cashtag_primary": "$JesseJamesUnlimited",
+      "cashtag_secondary": "$jessejamesunlimited2",
+      "published": true,
+      "created": "2026-02-14T02:00:00Z"
+    }
+  },
+  {
+    "model": "courses.course",
+    "pk": 4,
+    "fields": {
+      "title": "Android Pentesting — Easy to Advanced",
+      "slug": "android-pentesting-complete",
+      "description": "Comprehensive guide to Android security testing. Modules cover reconnaissance, static/dynamic analysis (APKTool, jadx, Frida), network testing (Burp, MitM), runtime instrumentation, reverse engineering concepts, advanced mitigations (cert pinning, obfuscation), and a capstone lab. Safe emulator-based labs throughout.",
+      "level": "Beginner–Advanced",
+      "duration": "8 weeks",
+      "video_url": "",
+      "video_file": "",
+      "price": "7.99",
+      "cashtag_primary": "$JesseJamesUnlimited",
+      "cashtag_secondary": "$jessejamesunlimited2",
+      "published": true,
+      "created": "2026-02-14T03:00:00Z"
+    }
+  }
+]

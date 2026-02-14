@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: outlaw-academy-web
+    env: python
+    plan: free
+    buildCommand: bash build.sh
+    startCommand: daphne -b 0.0.0.0 -p $PORT OutlawAcademy.asgi:application
+    envVars:
+      - key: RENDER
+        value: 'true'

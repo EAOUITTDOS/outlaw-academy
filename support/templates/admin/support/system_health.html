@@ -1,0 +1,254 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block title %}System Health - Outlaw Vault{% endblock %}
+
+{% block extrahead %}
+<style>
+    body {
+        background: linear-gradient(135deg, #121c3f 0%, #1493ff 50%, #00c6ff 100%) !important;
+        color: #fff;
+        font-family: 'Courier New', monospace;
+        min-height: 100vh;
+    }
+
+    #header {
+        background: rgba(18, 28, 63, 0.9) !important;
+        border-bottom: 2px solid #00C6FF;
+    }
+
+    #header h1 {
+        color: #00C6FF;
+        text-shadow: 0 0 20px #00C6FF;
+    }
+
+    #content {
+        background: transparent !important;
+    }
+
+    .system-health-container {
+        max-width: 1200px;
+        margin: 40px auto;
+        padding: 0 20px;
+    }
+
+    .health-title {
+        text-align: center;
+        font-size: 2.5em;
+        font-weight: bold;
+        margin-bottom: 50px;
+        color: #00C6FF;
+        text-shadow: 0 0 30px #00C6FF, 0 0 60px #1493ff;
+        letter-spacing: 3px;
+    }
+
+    .health-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 30px;
+        margin-bottom: 50px;
+    }
+
+    .health-card {
+        background: rgba(18, 28, 63, 0.85);
+        border: 2px solid #1493ff;
+        border-radius: 12px;
+        padding: 30px;
+        box-shadow: 0 0 20px rgba(20, 147, 255, 0.3), inset 0 0 20px rgba(0, 198, 255, 0.1);
+        transition: all 0.3s ease;
+    }
+
+    .health-card:hover {
+        border-color: #00C6FF;
+        box-shadow: 0 0 40px rgba(0, 198, 255, 0.6), inset 0 0 20px rgba(0, 198, 255, 0.2);
+        transform: translateY(-5px);
+    }
+
+    .card-title {
+        font-size: 1.4em;
+        font-weight: bold;
+        margin-bottom: 20px;
+        color: #1493ff;
+        letter-spacing: 2px;
+    }
+
+    .status-light {
+        display: inline-block;
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+        margin-right: 10px;
+        vertical-align: middle;
+    }
+
+    .status-light.online {
+        background-color: #39FF14;
+        box-shadow: 0 0 10px #39FF14, 0 0 20px #39FF14, inset 0 0 5px rgba(255, 255, 255, 0.5);
+        animation: glow-green 2s infinite alternate;
+    }
+
+    .status-light.offline {
+        background-color: #FF1744;
+        box-shadow: 0 0 10px #FF1744, 0 0 20px #FF1744, inset 0 0 5px rgba(255, 255, 255, 0.3);
+        animation: glow-red 2s infinite alternate;
+    }
+
+    @keyframes glow-green {
+        from {
+            box-shadow: 0 0 10px #39FF14, 0 0 20px #39FF14, inset 0 0 5px rgba(255, 255, 255, 0.5);
+        }
+        to {
+            box-shadow: 0 0 20px #39FF14, 0 0 40px #39FF14, inset 0 0 10px rgba(255, 255, 255, 0.8);
+        }
+    }
+
+    @keyframes glow-red {
+        from {
+            box-shadow: 0 0 10px #FF1744, 0 0 20px #FF1744, inset 0 0 5px rgba(255, 255, 255, 0.3);
+        }
+        to {
+            box-shadow: 0 0 20px #FF1744, 0 0 40px #FF1744, inset 0 0 10px rgba(255, 255, 255, 0.6);
+        }
+    }
+
+    .status-text {
+        font-size: 1.2em;
+        font-weight: bold;
+        color: #00C6FF;
+        margin-bottom: 10px;
+    }
+
+    .status-message {
+        font-size: 0.95em;
+        color: #b0e0ff;
+        margin-top: 10px;
+        padding: 10px;
+        background: rgba(0, 198, 255, 0.05);
+        border-left: 3px solid #00C6FF;
+    }
+
+    .deploy-button {
+        background: linear-gradient(135deg, #1493ff 0%, #00c6ff 100%);
+        color: #121c3f;
+        border: none;
+        padding: 18px 40px;
+        font-size: 1.2em;
+        font-weight: bold;
+        border-radius: 8px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        text-align: center;
+        letter-spacing: 2px;
+        box-shadow: 0 0 30px rgba(0, 198, 255, 0.5);
+        transition: all 0.3s ease;
+    }
+
+    .deploy-button:hover {
+        box-shadow: 0 0 60px rgba(0, 198, 255, 0.8), 0 0 100px rgba(20, 147, 255, 0.6);
+        transform: scale(1.05);
+        color: #121c3f;
+        text-decoration: none;
+    }
+
+    .deploy-section {
+        text-align: center;
+        margin-top: 50px;
+        padding: 30px;
+        background: rgba(18, 28, 63, 0.85);
+        border: 2px solid #00C6FF;
+        border-radius: 12px;
+        box-shadow: 0 0 20px rgba(0, 198, 255, 0.3);
+    }
+
+    .deploy-title {
+        font-size: 1.5em;
+        margin-bottom: 20px;
+        color: #00C6FF;
+        letter-spacing: 1px;
+    }
+
+    #sidebar {
+        background: rgba(18, 28, 63, 0.95) !important;
+    }
+
+    #sidebar h2 {
+        color: #00C6FF;
+    }
+
+    #sidebar a {
+        color: #b0e0ff;
+    }
+
+    #sidebar a:hover {
+        color: #00C6FF;
+        text-shadow: 0 0 10px #00C6FF;
+    }
+
+    .footer {
+        text-align: center;
+        margin-top: 40px;
+        color: #1493ff;
+        font-size: 0.9em;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="system-health-container">
+    <div class="health-title">⚡ SYSTEM HEALTH // OUTLAW VAULT ⚡</div>
+
+    <div class="health-cards">
+        <!-- Database Card -->
+        <div class="health-card">
+            <div class="card-title">DATABASE INTEGRITY</div>
+            <div class="status-text">
+                <span class="status-light {% if database_status == 'ONLINE' %}online{% else %}offline{% endif %}"></span>
+                {{ database_status }}
+            </div>
+            <div class="status-message">
+                {{ database_message }}
+            </div>
+        </div>
+
+        <!-- Terminal Card -->
+        <div class="health-card">
+            <div class="card-title">HYDRA TERMINAL NERVES</div>
+            <div class="status-text">
+                <span class="status-light {% if terminal_status == 'ONLINE' %}online{% else %}offline{% endif %}"></span>
+                {{ terminal_status }}
+            </div>
+            <div class="status-message">
+                {{ terminal_message }}
+            </div>
+        </div>
+
+        <!-- Payments Card -->
+        <div class="health-card">
+            <div class="card-title">CASHAPP WALLET</div>
+            <div class="status-text">
+                <span class="status-light {% if payments_status == 'ONLINE' %}online{% else %}offline{% endif %}"></span>
+                {{ payments_status }}
+            </div>
+            <div class="status-message">
+                {{ payments_message }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Deploy Section -->
+    <div class="deploy-section">
+        <div class="deploy-title">🚀 READY FOR DEPLOYMENT?</div>
+        <p style="color: #b0e0ff; margin-bottom: 20px;">
+            All systems are operational. Deploy to production via Render.
+        </p>
+        <a href="https://render.com" target="_blank" class="deploy-button">
+            DEPLOY TO PRODUCTION
+        </a>
+    </div>
+
+    <div class="footer">
+        System Health Dashboard | Outlaw Academy | Last Updated: {{ now|date:"Y-m-d H:i:s" }}
+    </div>
+</div>
+{% endblock %}

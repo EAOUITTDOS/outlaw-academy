@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Vault House | Hydra Attack</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a0e1a 0%, #1a1a2e 50%, #0f0f1e 100%);
+            font-family: 'Courier New', monospace;
+            overflow: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(106, 13, 173, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(0, 198, 255, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        #canvas {
+            display: block;
+            width: 100%;
+            height: 100vh;
+            cursor: crosshair;
+            position: relative;
+            z-index: 5;
+        }
+
+        .overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            pointer-events: none;
+            z-index: 15;
+        }
+
+        .hydra-text {
+            font-size: 3.5rem;
+            color: #00d4ff;
+            text-shadow: 
+                0 0 20px #00d4ff,
+                0 0 40px #0072ff,
+                0 0 60px rgba(0, 116, 255, 0.5);
+            letter-spacing: 4px;
+            font-weight: bold;
+            margin-bottom: 30px;
+            animation: pulse-text 2s infinite;
+            font-family: 'Arial Black', sans-serif;
+        }
+
+        .hydra-text.attacking {
+            color: #ff006e;
+            text-shadow: 0 0 30px #ff006e, 0 0 60px #ff006e, 0 0 90px rgba(255, 0, 110, 0.4);
+            animation: glitch-text 0.15s infinite;
+        }
+
+        .hydra-text.success {
+            color: #00ff88;
+            text-shadow: 0 0 30px #00ff88, 0 0 60px #00ff88, 0 0 90px rgba(0, 255, 136, 0.3);
+            animation: glow-success 0.8s infinite alternate;
+        }
+
+        @keyframes pulse-text {
+            0%, 100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.8;
+                transform: scale(1.08);
+            }
+        }
+
+        @keyframes glitch-text {
+            0%, 100% {
+                transform: translate(0, 0);
+                text-shadow: 0 0 30px #ff006e, 0 0 60px #ff006e;
+            }
+            25% {
+                transform: translate(-8px, 5px);
+                text-shadow: -2px 0 #ff006e, 2px 0 #0072ff;
+            }
+            50% {
+                transform: translate(8px, -5px);
+                text-shadow: 2px 0 #ff006e, -2px 0 #0072ff;
+            }
+            75% {
+                transform: translate(-5px, -8px);
+                text-shadow: 0 0 30px #ff006e, 0 0 60px #ff006e;
+            }
+        }
+
+        @keyframes glow-success {
+            from {
+                text-shadow: 0 0 20px #00ff88, 0 0 40px #00ff88;
+            }
+            to {
+                text-shadow: 0 0 40px #00ff88, 0 0 80px #00ff88, 0 0 120px rgba(0, 255, 136, 0.3);
+            }
+        }
+
+        .instruction {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #00d4ff;
+            font-size: 1.5rem;
+            text-align: center;
+            z-index: 15;
+            text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+        }
+
+        .instruction.attacking {
+            color: #ff006e;
+            text-shadow: 0 0 10px #ff006e;
+        }
+
+        .instruction.success {
+            color: #00ff88;
+            text-shadow: 0 0 10px #00ff88;
+        }
+
+        .status-bar {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 220px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.9);
+            border: 2px solid #00d4ff;
+            border-radius: 10px;
+            color: #00d4ff;
+            font-size: 0.9rem;
+            z-index: 15;
+            text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+            backdrop-filter: blur(10px);
+        }
+
+        .status-bar.attacking {
+            border-color: #ff006e;
+            color: #ff006e;
+            text-shadow: 0 0 10px #ff006e;
+        }
+
+        .status-bar.success {
+            border-color: #00ff88;
+            color: #00ff88;
+            text-shadow: 0 0 10px #00ff88;
+        }
+
+        .back-button {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #0072ff 0%, #00d4ff 100%);
+            color: #fff;
+            border: 1px solid #00ff88;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            z-index: 15;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            box-shadow: 0 0 20px rgba(0, 116, 255, 0.3);
+        }
+
+        .back-button:hover {
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.6), 0 0 10px #00ff88;
+            transform: scale(1.08);
+            background: linear-gradient(135deg, #0072ff 0%, #00d4ff 100%);
+        }
+    </style>
+</head>
+<body>
+    <button class="back-button" onclick="window.location.href='/'">← BACK</button>
+    
+    <div class="status-bar" id="statusBar">
+        <div>STATUS: IDLE</div>
+        <div id="statusDetail">Waiting for input...</div>
+    </div>
+
+    <div class="overlay">
+        <div class="hydra-text" id="hydraText">⚡ THE VAULT HOUSE ⚡</div>
+        <div class="instruction" id="instruction">CLICK THE HOUSE TO INJECT THE HYDRA CODE</div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/loaders/GLTFLoader.min.js"></script>
+    <script>
+        // Scene setup
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setClearColor(0x0a0e1a);
+        document.body.appendChild(renderer.domElement);
+
+        camera.position.z = 6;
+
+        // Create the House/Vault
+        const houseGroup = new THREE.Group();
+        const gltfLoader = new THREE.GLTFLoader();
+        let modelLoaded = false;
+        
+        function setupHouse() {
+            // Try to load actual 3D vault model
+            gltfLoader.load('/static/models/vault.glb',
+                function(gltf) {
+                    const model = gltf.scene;
+                    model.traverse((node) => {
+                        if (node.isMesh) {
+                            node.castShadow = true;
+                            node.receiveShadow = true;
+                        }
+                    });
+                    model.scale.set(2, 2, 2);
+                    houseGroup.add(model);
+                    modelLoaded = true;
+                },
+                undefined,
+                function(error) {
+                    // Fallback: Build procedural house
+                    console.warn('House model not found, using procedural:', error);
+                    buildProceduralHouse();
+                }
+            );
+            scene.add(houseGroup);
+        }
+        
+        function buildProceduralHouse() {
+            // Fallback procedural house
+            const baseGeometry = new THREE.BoxGeometry(2, 2, 2);
+            const baseWireframe = new THREE.WireframeGeometry(baseGeometry);
+            const baseMaterial = new THREE.LineBasicMaterial({ color: 0x00d4ff, linewidth: 3 });
+            const baseWireframeLines = new THREE.LineSegments(baseWireframe, baseMaterial);
+            baseWireframeLines.position.y = 0;
+            houseGroup.add(baseWireframeLines);
+
+            // Roof (Cone)
+            const roofGeometry = new THREE.ConeGeometry(1.5, 1.5, 8);
+            const roofWireframe = new THREE.WireframeGeometry(roofGeometry);
+            const roofWireframeLines = new THREE.LineSegments(roofWireframe, baseMaterial);
+            roofWireframeLines.position.y = 1.5;
+            houseGroup.add(roofWireframeLines);
+
+            // Door (Smaller box)
+            const doorGeometry = new THREE.BoxGeometry(0.6, 1.2, 0.1);
+            const doorWireframe = new THREE.WireframeGeometry(doorGeometry);
+            const doorWireframeLines = new THREE.LineSegments(doorWireframe, baseMaterial);
+            doorWireframeLines.position.set(0, -0.2, 1.05);
+            houseGroup.add(doorWireframeLines);
+            
+            // Store for animation
+            window.wireframeLines = [baseWireframeLines, roofWireframeLines, doorWireframeLines];
+        }
+        
+        setupHouse();
+
+        // State tracking
+        let isAttacking = false;
+        let rotationSpeed = 0.005;
+        let wireframeLines = [];
+
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // Click event for Hydra activation
+        document.addEventListener('click', triggerHydra);
+
+        function triggerHydra() {
+            if (isAttacking) return;
+            isAttacking = true;
+            
+            const statusBar = document.getElementById('statusBar');
+            const statusDetail = document.getElementById('statusDetail');
+            const hydraText = document.getElementById('hydraText');
+            const instruction = document.getElementById('instruction');
+
+            // Phase 1: Attack (Red glitch)
+            statusBar.classList.add('attacking');
+            statusBar.classList.remove('success');
+            statusDetail.textContent = 'HYDRA ATTACKING...';
+            hydraText.classList.add('attacking');
+            hydraText.classList.remove('success');
+            instruction.classList.add('attacking');
+            instruction.textContent = '🔴 SYSTEM UNDER ATTACK ⚠️';
+
+            // Change wireframe to red
+            wireframeLines.forEach(line => {
+                line.material.color.setHex(0xff006e);
+            });
+
+            // Glitch effect - shake the house
+            const glitchDuration = 2000; // 2 seconds
+            const glitchStart = Date.now();
+
+            function glitch() {
+                const elapsed = Date.now() - glitchStart;
+                if (elapsed < glitchDuration) {
+                    houseGroup.position.x = (Math.random() - 0.5) * 0.3;
+                    houseGroup.position.y = (Math.random() - 0.5) * 0.3;
+                    houseGroup.scale.set(
+                        1 + (Math.random() - 0.5) * 0.1,
+                        1 + (Math.random() - 0.5) * 0.1,
+                        1 + (Math.random() - 0.5) * 0.1
+                    );
+                    rotationSpeed = 0.02; // Faster rotation
+                    requestAnimationFrame(glitch);
+                } else {
+                    // Phase 2: Morph to success (Aqua)
+                    morphToSuccess();
+                }
+            }
+
+            glitch();
+        }
+
+        function morphToSuccess() {
+            const statusBar = document.getElementById('statusBar');
+            const statusDetail = document.getElementById('statusDetail');
+            const hydraText = document.getElementById('hydraText');
+            const instruction = document.getElementById('instruction');
+
+            statusBar.classList.remove('attacking');
+            statusBar.classList.add('success');
+            statusDetail.textContent = 'VAULT UNLOCKED ✓';
+            hydraText.classList.remove('attacking');
+            hydraText.classList.add('success');
+            hydraText.textContent = '🔓 HYDRA INJECTION SUCCESSFUL 🔓';
+            instruction.classList.remove('attacking');
+            instruction.classList.add('success');
+            instruction.textContent = 'THE VAULT IS NOW OPEN';
+
+            // Change wireframe to aqua (success color)
+            wireframeLines.forEach(line => {
+                line.material.color.setHex(0x00ff88);
+            });
+
+            // Scale up slightly
+            houseGroup.scale.set(1.3, 1.3, 1.3);
+            rotationSpeed = 0.01; // Normal rotation
+
+            // Reset after a moment
+            setTimeout(() => {
+                isAttacking = false;
+                houseGroup.position.set(0, 0, 0);
+                houseGroup.scale.set(1, 1, 1);
+                rotationSpeed = 0.005;
+                wireframeLines.forEach(line => {
+                    line.material.color.setHex(0x00d4ff);
+                });
+                statusBar.classList.remove('success');
+                hydraText.classList.remove('success');
+                hydraText.textContent = '⚡ THE VAULT HOUSE ⚡';
+                instruction.classList.remove('success');
+                instruction.textContent = 'CLICK THE HOUSE TO INJECT THE HYDRA CODE';
+                statusDetail.textContent = 'Waiting for input...';
+            }, 3000);
+        }
+
+        // Animation loop
+        function animate() {
+            requestAnimationFrame(animate);
+
+            // Rotate the house
+            houseGroup.rotation.y += rotationSpeed;
+
+            renderer.render(scene, camera);
+        }
+
+        animate();
+    </script>
+</body>
+</html>

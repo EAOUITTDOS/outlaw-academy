@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>HYDRA TARGET // ELITE 2026</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body { 
+            position: relative;
+            overflow: hidden;
+            background: #000;
+            height: 100vh;
+            width: 100vw;
+            cursor: crosshair;
+        }
+
+        /* Video Background Container */
+        #video-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        #video-bg iframe {
+            position: absolute;
+            top: -10%;
+            left: -5%;
+            width: 110%;
+            height: 120%;
+            border: none;
+            pointer-events: none;
+        }
+
+        /* Overlay for darkening video */
+        #overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0.7) 100%);
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        /* Scan line effect */
+        #scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                repeating-linear-gradient(
+                    0deg,
+                    rgba(0, 255, 136, 0.03),
+                    rgba(0, 255, 136, 0.03) 2px,
+                    transparent 2px,
+                    transparent 4px
+                );
+            z-index: 3;
+            pointer-events: none;
+            animation: scanlines 8s linear infinite;
+        }
+
+        @keyframes scanlines {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(10px); }
+        }
+
+        /* Back Button */
+        .ui-back {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #0072ff 0%, #00d4ff 100%);
+            color: #fff;
+            border: 2px solid #00ff88;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            z-index: 110;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+            box-shadow: 0 0 20px rgba(0, 116, 255, 0.3);
+            text-decoration: none;
+            font-family: 'Courier New', monospace;
+        }
+
+        .ui-back:hover {
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.6), 0 0 10px #00ff88;
+            transform: scale(1.05);
+            border-color: #ff006e;
+        }
+
+        /* Status Display */
+        #ui-status {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: #00ff88;
+            font-family: 'Courier New', monospace;
+            font-size: 48px;
+            font-weight: bold;
+            text-shadow: 0 0 20px #00ff88, 0 0 40px rgba(0, 255, 136, 0.4);
+            z-index: 100;
+            letter-spacing: 3px;
+            animation: titlePulse 2s ease-in-out infinite;
+        }
+
+        @keyframes titlePulse {
+            0%, 100% {
+                text-shadow: 0 0 20px #00ff88, 0 0 40px rgba(0, 255, 136, 0.4);
+            }
+            50% {
+                text-shadow: 0 0 30px #00ff88, 0 0 60px rgba(0, 255, 136, 0.6);
+            }
+        }
+
+        /* Interaction Buttons */
+        .ui-controls {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            z-index: 100;
+        }
+
+        .control-btn {
+            padding: 12px 28px;
+            background: linear-gradient(135deg, #ff006e 0%, #ff0066 100%);
+            color: #fff;
+            border: 2px solid #00d4ff;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(255, 0, 110, 0.4);
+        }
+
+        .control-btn:hover {
+            transform: scale(1.08);
+            box-shadow: 0 0 25px rgba(255, 0, 110, 0.7), 0 0 10px #00ff88;
+            background: linear-gradient(135deg, #ff0066 0%, #ff006e 100%);
+        }
+
+        .control-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Status Bar */
+        #status-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 30px;
+            background: rgba(0, 0, 0, 0.8);
+            border-top: 2px solid #00d4ff;
+            color: #00ff88;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            padding: 6px 16px;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .status-item {
+            display: flex;
+            gap: 8px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #00ff88;
+            border-radius: 50%;
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        /* Warning Box (if clicked) */
+        .warning-dialog {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.95);
+            border: 3px solid #ff006e;
+            padding: 30px;
+            border-radius: 8px;
+            color: #00ff88;
+            font-family: 'Courier New', monospace;
+            text-align: center;
+            z-index: 200;
+            display: none;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 0 40px rgba(255, 0, 110, 0.6);
+            max-width: 500px;
+        }
+
+        .warning-dialog h2 {
+            color: #ff006e;
+            margin-bottom: 15px;
+            font-size: 24px;
+        }
+
+        .warning-dialog p {
+            margin: 10px 0;
+            line-height: 1.6;
+        }
+
+        .warning-dialog button {
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #00d4ff 0%, #0072ff 100%);
+            color: #000;
+            border: 2px solid #00ff88;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .warning-dialog button:hover {
+            background: linear-gradient(135deg, #0072ff 0%, #00d4ff 100%);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <!-- YouTube Video Background -->
+    <div id="video-bg">
+        <iframe
+            src="https://www.youtube.com/embed/e_yY78fQk80?controls=0&start=15&autoplay=1&mute=1&loop=1&playlist=e_yY78fQk80&modestbranding=1&rel=0"
+            allow="autoplay"
+            allowfullscreen
+            loading="lazy">
+        </iframe>
+    </div>
+
+    <!-- Overlay -->
+    <div id="overlay"></div>
+
+    <!-- Scan Lines -->
+    <div id="scanlines"></div>
+
+    <!-- Back Button -->
+    <a href="/" class="ui-back">← BACK TO ACADEMY</a>
+
+    <!-- Main Status Display -->
+    <div id="ui-status">⚡ TARGET: PAGODA FORTRESS ⚡ | STATUS: LOCKED</div>
+
+    <!-- Control Buttons -->
+    <div class="ui-controls">
+        <button class="control-btn" id="breach-btn">BREACH SYSTEM</button>
+        <button class="control-btn" id="scan-btn">INITIATE SCAN</button>
+    </div>
+
+    <!-- Status Bar -->
+    <div id="status-bar">
+        <div class="status-item">
+            <div class="status-dot"></div>
+            <span id="status-text">SYSTEM ONLINE | FORTRESS LOCKED</span>
+        </div>
+        <div class="status-item">
+            <span id="connection-status">🔐 SECURE CONNECTION</span>
+        </div>
+    </div>
+
+    <!-- Warning Dialog -->
+    <div class="warning-dialog" id="warning-dialog">
+        <h2>⚠️ UNAUTHORIZED ACCESS DETECTED</h2>
+        <p>You have triggered the Hydra Defense System.</p>
+        <p>This fortress is protected by advanced security protocols.</p>
+        <p>All access attempts are logged and monitored.</p>
+        <button onclick="closeWarning()">ACKNOWLEDGE</button>
+    </div>
+
+    <script>
+        // Configuration
+        const breachBtn = document.getElementById('breach-btn');
+        const scanBtn = document.getElementById('scan-btn');
+        const statusText = document.getElementById('status-text');
+        const statusEl = document.getElementById('ui-status');
+        const warningDialog = document.getElementById('warning-dialog');
+        
+        let breached = false;
+        
+        // Button Functions
+        breachBtn.addEventListener('click', () => {
+            if (breached) return;
+            
+            breached = true;
+            
+            // Update status
+            statusEl.textContent = "⚡ BREACHING... HYDRA AWAKENED ⚡";
+            statusEl.style.color = "#ff006e";
+            statusEl.style.textShadow = "0 0 30px #ff006e, 0 0 60px #ff006e";
+            
+            statusText.textContent = "⚠️ BREACH IN PROGRESS | ALERT: HYDRA SYSTEM ACTIVATED";
+            
+            // Screen shake effect via CSS
+            document.body.style.animation = "shake 0.3s infinite";
+            setTimeout(() => {
+                document.body.style.animation = "none";
+            }, 3000);
+            
+            // Show warning
+            setTimeout(() => {
+                warningDialog.style.display = "block";
+            }, 1500);
+            
+            // Reset after 5 seconds
+            setTimeout(() => {
+                breached = false;
+                statusEl.textContent = "⚡ TARGET: PAGODA FORTRESS ⚡ | STATUS: LOCKED";
+                statusEl.style.color = "#00ff88";
+                statusEl.style.textShadow = "0 0 20px #00ff88, 0 0 40px rgba(0, 255, 136, 0.4)";
+                statusText.textContent = "SYSTEM ONLINE | FORTRESS LOCKED";
+                warningDialog.style.display = "none";
+            }, 8000);
+        });
+        
+        scanBtn.addEventListener('click', () => {
+            statusText.textContent = "🔍 SCANNING FORTRESS PERIMETER | VULNERABILITIES: 3 FOUND";
+            
+            setTimeout(() => {
+                statusText.textContent = "SCAN COMPLETE | SECURITY LEVEL: CRITICAL";
+            }, 2000);
+        });
+        
+        function closeWarning() {
+            warningDialog.style.display = "none";
+        }
+        
+        // Add shake animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                25% { transform: translateX(-10px); }
+                75% { transform: translateX(10px); }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // Update connection status indicator
+        setInterval(() => {
+            const dot = document.querySelector('.status-dot');
+            if (dot) {
+                dot.style.background = Math.random() > 0.5 ? '#00ff88' : '#ff006e';
+                setTimeout(() => {
+                    dot.style.background = '#00ff88';
+                }, 500);
+            }
+        }, 2000);
+    </script>
+</body>
+</html>

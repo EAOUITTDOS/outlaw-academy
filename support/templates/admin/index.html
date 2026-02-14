@@ -1,0 +1,45 @@
+{% extends "admin/index.html" %}
+{% load static %}
+
+{% block content %}
+{{ block.super }}
+
+<div style="margin-top: 40px; text-align: center;">
+    <style>
+        .system-health-link-container {
+            background: linear-gradient(135deg, #121c3f 0%, #1493ff 50%, #00c6ff 100%);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 0 auto;
+            max-width: 400px;
+            box-shadow: 0 0 30px rgba(0, 198, 255, 0.4);
+        }
+
+        .system-health-link {
+            display: inline-block;
+            background: linear-gradient(135deg, #1493ff 0%, #00c6ff 100%);
+            color: #121c3f;
+            padding: 12px 30px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.1em;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(0, 198, 255, 0.5);
+        }
+
+        .system-health-link:hover {
+            box-shadow: 0 0 50px rgba(0, 198, 255, 0.8);
+            transform: scale(1.05);
+            color: #121c3f;
+            text-decoration: none;
+        }
+    </style>
+    <div class="system-health-link-container">
+        <a href="{% url 'system_health' %}" class="system-health-link">
+            ⚡ SYSTEM HEALTH DASHBOARD ⚡
+        </a>
+    </div>
+</div>
+{% endblock %}

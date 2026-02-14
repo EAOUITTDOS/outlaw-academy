@@ -1,0 +1,133 @@
+{% extends 'base_site.html' %}
+
+{% block content %}
+<div style="background: linear-gradient(135deg, #0f1923 0%, #121c3f 100%); min-height: 100vh; padding: 20px; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #fff;">
+    
+    <!-- Header -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; padding: 20px; background: rgba(0,0,0,0.3); border-radius: 12px; border: 1px solid #00d4ff; box-shadow: 0 0 20px rgba(0, 212, 255, 0.2);">
+        <div>
+            <h1 style="margin: 0; font-size: 2.5rem; text-shadow: 0 0 10px #00d4ff; color: #fff;">{{ course.title }}</h1>
+            <p style="margin: 5px 0 0; color: #00ff88; font-weight: bold; letter-spacing: 1px;">{{ course.description|truncatewords:20 }}</p>
+        </div>
+        <a href="/dashboard/" style="background: linear-gradient(135deg, #0072ff, #00d4ff); color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; border: 1px solid #00ff88; box-shadow: 0 0 15px rgba(0, 116, 255, 0.4); transition: all 0.3s ease;" onmouseover="this.style.boxShadow='0 0 30px rgba(0, 212, 255, 0.6)';" onmouseout="this.style.boxShadow='0 0 15px rgba(0, 116, 255, 0.4)';">← BACK TO COURSES</a>
+    </div>
+
+    <!-- Course Info Grid -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-bottom: 30px;">
+        <div style="background: rgba(0, 212, 255, 0.1); border: 1px solid #00d4ff; padding: 15px; border-radius: 8px; text-align: center;">
+            <div style="font-size: 0.8rem; color: #888; text-transform: uppercase;">Level</div>
+            <div style="font-size: 1.5rem; color: #00d4ff; font-weight: bold;">{{ course.level }}</div>
+        </div>
+        <div style="background: rgba(255, 0, 110, 0.1); border: 1px solid #ff006e; padding: 15px; border-radius: 8px; text-align: center;">
+            <div style="font-size: 0.8rem; color: #888; text-transform: uppercase;">Price</div>
+            <div style="font-size: 1.5rem; color: #ff006e; font-weight: bold;">${{ course.price }}</div>
+        </div>
+        <div style="background: rgba(0, 255, 136, 0.1); border: 1px solid #00ff88; padding: 15px; border-radius: 8px; text-align: center;">
+            <div style="font-size: 0.8rem; color: #888; text-transform: uppercase;">Duration</div>
+            <div style="font-size: 1.5rem; color: #00ff88; font-weight: bold;">{{ course.duration }}</div>
+        </div>
+    </div>
+
+    <!-- Main Video -->
+    {% if course.video_url %}
+    <div style="margin-bottom: 40px; background: rgba(0,0,0,0.5); border: 2px solid #00d4ff; border-radius: 12px; overflow: hidden; box-shadow: 0 0 30px rgba(0, 212, 255, 0.2);">
+        <div style="aspect-ratio: 16/9; background: #000; display: flex; align-items: center; justify-content: center;">
+            <iframe width="100%" height="100%" src="{{ course.video_url }}" frameborder="0" allowfullscreen style="border: none;"></iframe>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Payment Buttons (Hard-Coded CashApp Links) -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 40px;">
+        <a href="https://cash.app/$JesseJamesUnlimited" target="_blank" style="background: linear-gradient(135deg, #00d4ff, #0072ff); color: #000; padding: 18px 0; text-decoration: none; border-radius: 10px; font-weight: bold; text-align: center; font-size: 1.1rem; box-shadow: 0 0 20px rgba(0, 212, 255, 0.4); border: 2px solid #00ff88; transition: all 0.3s ease; cursor: pointer;" onmouseover="this.style.boxShadow='0 0 40px rgba(0, 212, 255, 0.7), 0 0 20px #00ff88'; this.style.transform='scale(1.02)';" onmouseout="this.style.boxShadow='0 0 20px rgba(0, 212, 255, 0.4)'; this.style.transform='scale(1)';">
+            💰 PAY $6.99 NOW (Main Account)
+        </a>
+        <a href="https://cash.app/$jessejamesunlimited2" target="_blank" style="background: linear-gradient(135deg, #6a0dad, #ff006e); color: white; padding: 18px 0; text-decoration: none; border-radius: 10px; font-weight: bold; text-align: center; font-size: 1.1rem; box-shadow: 0 0 20px rgba(106, 13, 173, 0.4); border: 2px solid #ff006e; transition: all 0.3s ease; cursor: pointer;" onmouseover="this.style.boxShadow='0 0 40px rgba(106, 13, 173, 0.7), 0 0 20px #ff006e'; this.style.transform='scale(1.02)';" onmouseout="this.style.boxShadow='0 0 20px rgba(106, 13, 173, 0.4)'; this.style.transform='scale(1)';">
+            🤝 DONATE (Backup Account)
+        </a>
+    </div>
+
+    <!-- Lessons Accordion (Cyberpunk Style) -->
+    <div style="background: rgba(0,0,0,0.4); border: 2px solid #00d4ff; border-radius: 12px; overflow: hidden; box-shadow: 0 0 30px rgba(0, 212, 255, 0.15);">
+        <div style="background: linear-gradient(90deg, #00d4ff, #0072ff); padding: 20px; color: white; font-size: 1.3rem; font-weight: bold; letter-spacing: 2px; text-transform: uppercase;">
+            📚 LESSON LIBRARY ({{ course.lessons.count }} LESSONS)
+        </div>
+
+        {% if course.lessons.all %}
+            {% for lesson in course.lessons.all %}
+            <div style="border-top: 1px solid #00d4ff;" id="lesson-{{ lesson.id }}">
+                <!-- Lesson Header (Accordion Toggle) -->
+                <div style="padding: 20px; background: rgba(0, 0, 0, 0.3); cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: all 0.3s ease; border-bottom: 2px solid transparent;" 
+                     onmouseover="this.style.background='rgba(0, 212, 255, 0.1)'; this.style.borderBottom='2px solid #00d4ff';" 
+                     onmouseout="this.style.background='rgba(0, 0, 0, 0.3)'; this.style.borderBottom='2px solid transparent';"
+                     onclick="toggleLesson({{ lesson.id }})">
+                    
+                    <div style="display: flex; align-items: center; gap: 15px; flex: 1;">
+                        <span style="font-size: 2rem;">{{ lesson.order }}</span>
+                        <div>
+                            <div style="color: #00d4ff; font-weight: bold; font-size: 1.1rem;">{{ lesson.title }}</div>
+                            <div style="color: #888; font-size: 0.85rem;">Lesson {{ lesson.order }} of {{ course.lessons.count }}</div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        {% if lesson.is_locked %}
+                        <span style="background: #ff006e; color: white; padding: 6px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: bold; letter-spacing: 1px;">🔒 LOCKED</span>
+                        {% else %}
+                        <span style="background: #00ff88; color: #000; padding: 6px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: bold; letter-spacing: 1px;">✅ UNLOCKED</span>
+                        {% endif %}
+                        <span style="font-size: 1.5rem; color: #00d4ff; transition: transform 0.3s ease;" class="toggle-icon-{{ lesson.id }}">▶</span>
+                    </div>
+                </div>
+
+                <!-- Lesson Content (Accordion Body) -->
+                <div id="content-{{ lesson.id }}" style="display: none; padding: 30px; background: rgba(0, 0, 0, 0.6); border-top: 2px solid #00d4ff;">
+                    <div style="color: #ccc; line-height: 1.8; font-size: 0.95rem;">
+                        {{ lesson.content|safe }}
+                    </div>
+
+                    {% if not lesson.is_locked %}
+                    <div style="margin-top: 30px; display: flex; gap: 15px;">
+                        <button onclick="markComplete({{ lesson.id }}, '{{ lesson.title }}')" style="background: linear-gradient(135deg, #00ff88, #00d4ff); color: #000; border: none; padding: 12px 24px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 1rem; box-shadow: 0 0 15px rgba(0, 255, 136, 0.4); transition: all 0.3s ease;" onmouseover="this.style.boxShadow='0 0 30px rgba(0, 255, 136, 0.6)';" onmouseout="this.style.boxShadow='0 0 15px rgba(0, 255, 136, 0.4)';">
+                            ✅ MARK COMPLETE
+                        </button>
+                        {% if lesson.video_id %}
+                        <a href="#" style="background: #0072ff; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-weight: bold; text-decoration: none; font-size: 1rem; box-shadow: 0 0 15px rgba(0, 116, 255, 0.4); transition: all 0.3s ease;" onmouseover="this.style.boxShadow='0 0 30px rgba(0, 116, 255, 0.6)';" onmouseout="this.style.boxShadow='0 0 15px rgba(0, 116, 255, 0.4)';">
+                            🎥 WATCH VIDEO
+                        </a>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+        <div style="padding: 40px; text-align: center; color: #888;">
+            <p style="font-size: 1.2rem;">No lessons yet. Check back soon!</p>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+
+<script>
+function toggleLesson(lessonId) {
+    const content = document.getElementById('content-' + lessonId);
+    const icon = document.querySelector('.toggle-icon-' + lessonId);
+    
+    if (content.style.display === 'none') {
+        content.style.display = 'block';
+        icon.style.transform = 'rotate(90deg)';
+    } else {
+        content.style.display = 'none';
+        icon.style.transform = 'rotate(0deg)';
+    }
+}
+
+function markComplete(lessonId, lessonTitle) {
+    alert(`✅ Marked "${lessonTitle}" as complete!\n\nGreat progress on your journey!`);
+    // TODO: Send to backend to save progress
+}
+</script>
+
+{% endblock %}

@@ -1,0 +1,45 @@
+FROM kalilinux/kali-rolling
+
+# Update and install tools
+RUN apt-get update && apt-get install -y \
+    python3 \
+    python3-pip \
+    nmap \
+    hydra \
+    metasploit-framework \
+    sqlmap \
+    john \
+    hashcat \
+    nikto \
+    wfuzz \
+    aircrack-ng \
+    wireshark \
+    burpsuite \
+    curl \
+    wget \
+    git \
+    vim \
+    nano \
+    netcat-traditional \
+    socat \
+    tmux \
+    screen \
+    openssh-client \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Python security libraries
+RUN pip3 install --no-cache-dir \
+    requests \
+    paramiko \
+    pycryptodome \
+    scapy \
+    pwntools
+
+# Create a non-root user for safety
+RUN useradd -m -s /bin/bash outlaw
+
+# Set working directory
+WORKDIR /home/outlaw
+
+# Default command
+CMD ["/bin/bash"]

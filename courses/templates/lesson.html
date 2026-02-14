@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Hands-On Kali/Python Training Room</title>
+  <style>
+    /* FanDuel Style Gradient */
+    :root{--accent:#00C853}
+    body { background: linear-gradient(135deg, #121c3f 0%, #1493ff 50%, #00c6ff 100%); color:var(--accent); font-family:monospace; padding:16px; }
+    #terminal-stream { border:1px solid rgba(0,200,83,0.6); height:200px; overflow-y:scroll; padding:8px; white-space:pre-wrap; background:rgba(0,0,0,0.12); }
+    #cmd-input { width:100%; background:rgba(0,0,0,0.12); color:var(--accent); border:1px solid rgba(0,200,83,0.4); padding:8px; }
+    h2, p { margin:0 0 8px 0 }
+  </style>
+</head>
+<body>
+  <div style="background:#000; color:#0f0; font-family:monospace;">
+      <h2>MISSION: PRE-EXPLOIT ENUMERATION</h2>
+      <p>Target: 10.10.10.5</p>
+      <div id="terminal-stream" style="border:1px solid #0f0; height:200px; overflow-y:scroll;">
+          [system] Waiting for user input...
+      </div>
+      <input type="text" id="cmd-input" placeholder="Run nmap -sV..." style="width:100%; background:#111; color:#0f0;">
+  </div>
+
+  <h3>The "Today" Deadline Check</h3>
+  <ul>
+    <li>The Lobby: DONE (Django Dashboard)</li>
+    <li>The Tools: DONE (Python/Django Stack)</li>
+    <li>The Editor: UPGRADED (VS Code 1.109)</li>
+    <li>The Deployment: NEXT STEP</li>
+  </ul>
+
+  <p>Do you want me to use the new "Agent Session Management" to hand off the deployment to a cloud agent so it's live on the web in 10 minutes? (This is the /plan feature from your release notes).</p>
+
+  <script>
+    const stream = document.getElementById('terminal-stream');
+    const input = document.getElementById('cmd-input');
+
+    function appendToStream(text, cls){
+      const el = document.createElement('div');
+      if(cls) el.className = cls;
+      el.textContent = text;
+      stream.appendChild(el);
+      stream.scrollTop = stream.scrollHeight;
+    }
+
+    input.addEventListener('keydown', (e) => {
+      if(e.key === 'Enter'){
+        const cmd = input.value.trim();
+        if(!cmd) return;
+        appendToStream('> ' + cmd, 'user-cmd');
+        // Echo placeholder response. Running real system commands is not possible from this page.
+        appendToStream('[local] (echo) Command received: ' + cmd, 'sys-reply');
+        input.value = '';
+      }
+    });
+  </script>
+</body>
+</html>
